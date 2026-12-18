@@ -1,5 +1,8 @@
 # 전국 장기요양 재택의료센터 데이터 + 찾기 웹
 
+- **배포 주소 (GitHub Pages)**: https://gate8287.github.io/homecare-web/
+- **저장소**: https://github.com/gate8287/homecare-web
+
 장기요양 재택의료센터 시범사업 참여기관 전국 목록을 공식 자료에서 수집·정제하고,
 내 위치(또는 선택한 시·군·구) 기준으로 가까운 센터 TOP 5를 계산해 보여 주는
 단일 HTML 페이지를 만든 결과물입니다. 외부 CDN·네트워크 호출 없이 동작하므로
