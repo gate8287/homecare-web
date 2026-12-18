@@ -1,0 +1,6 @@
+# 원본 수집 자료·화면 캡처·임시 파일 (배포에는 불필요)
+raw/
+preview/
+__pycache__/
+*.pyc
+.DS_Store

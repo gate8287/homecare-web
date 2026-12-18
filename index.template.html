@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>🏥 재택의료센터 찾기 · 1분 자가진단</title>
+<style>
+  :root{
+    --bg:#f6f8f7; --surface:#ffffff; --surface-soft:#edf3f0;
+    --text:#16221d; --text-muted:#5a6b63; --border:#dce5e0;
+    --accent:#0f766e; --accent-soft:#e6f4f1; --warm:#b45309; --warm-soft:#fef3c7;
+    --shadow:0 2px 10px rgba(15,23,20,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101614; --surface:#18211e; --surface-soft:#212d29;
+      --text:#eef3f1; --text-muted:#98aba2; --border:#2a3933;
+      --accent:#2dd4bf; --accent-soft:#13312d; --warm:#fbbf24; --warm-soft:#2d230d;
+      --shadow:0 2px 12px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:calc(24px + env(safe-area-inset-bottom));}
+  .container{max-width:820px;margin:0 auto;padding:16px 14px 24px}
+  .hero{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+  .hero h1{font-size:20px;font-weight:800;margin-bottom:5px;letter-spacing:-.02em}
+  .hero p{font-size:13px;opacity:.92}
+
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--surface-soft);padding:5px;border-radius:14px;margin-bottom:14px}
+  .tab-btn{border:none;background:transparent;color:var(--text-muted);font-family:inherit;font-size:11.5px;font-weight:700;padding:9px 2px;border-radius:10px;cursor:pointer;white-space:nowrap;letter-spacing:-.03em}
+  .tab-btn.active{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+  .hidden{display:none !important}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .card h2{font-size:15px;font-weight:800;margin-bottom:10px}
+  .hint{font-size:12.5px;color:var(--text-muted);margin-top:8px}
+  .hint.warn{color:var(--warm)}
+
+  .primary-btn{border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:800;padding:12px 14px;border-radius:12px;cursor:pointer;width:100%}
+  .primary-btn.alt{background:var(--accent-soft);color:var(--accent)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  select,input[type=search]{width:100%;font-family:inherit;font-size:13.5px;padding:11px 10px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text)}
+  label.fld{display:block;font-size:12.5px;font-weight:700;color:var(--text-muted);margin:12px 0 6px}
+  .origin-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .chipbtn{border:1.5px solid var(--border);background:var(--surface);color:var(--text-muted);font-family:inherit;font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer}
+  .chipbtn.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+  .summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .stat{background:var(--surface-soft);border-radius:12px;padding:10px 8px;text-align:center}
+  .stat b{display:block;font-size:16px;font-weight:800;color:var(--accent)}
+  .stat span{font-size:11.5px;color:var(--text-muted)}
+
+  .center{display:flex;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .center.hit{border-color:var(--accent);border-width:2px}
+  .rank{flex:0 0 30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px}
+  .center.hit .rank{background:var(--accent);color:#fff}
+  .c-body{flex:1;min-width:0}
+  .c-top{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+  .c-top h3{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+  .tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--surface-soft);color:var(--text-muted);white-space:nowrap}
+  .tag.t한의원{background:#e0f2fe;color:#0369a1}
+  .tag.t병원{background:#ede9fe;color:#6d28d9}
+  .tag.t보건소{background:#dcfce7;color:#15803d}
+  @media (prefers-color-scheme: dark){
+    .tag.t한의원{background:#0b2c3f;color:#7dd3fc}
+    .tag.t병원{background:#2a1f4d;color:#c4b5fd}
+    .tag.t보건소{background:#0f2e1c;color:#86efac}
+  }
+  .c-meta{font-size:12.5px;color:var(--text-muted);margin-top:3px;word-break:keep-all}
+  .c-dist{font-size:13px;font-weight:800;color:var(--accent);margin-top:5px}
+  .c-dist small{font-weight:600;color:var(--text-muted);font-size:11.5px}
+  .c-days{font-size:11.5px;color:var(--text-muted);margin-top:2px}
+  .c-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .act{display:inline-flex;align-items:center;gap:3px;text-decoration:none;font-family:inherit;font-size:11.5px;font-weight:700;padding:7px 9px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap}
+  .act.call{background:var(--accent);border-color:var(--accent);color:#fff}
+  .approx{font-size:11px;color:var(--warm);margin-top:4px}
+
+  .step-row{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-bottom:8px;cursor:pointer}
+  .step-row.done{opacity:.75;background:var(--surface-soft)}
+  .step-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);flex-shrink:0;margin-top:2px;display:grid;place-items:center;font-size:12px;color:#fff;font-weight:700}
+  .step-row.done .step-box{background:var(--accent);border-color:var(--accent)}
+  .step-row.done .step-box::after{content:"✓"}
+  .step-title{font-size:13.5px;font-weight:800}
+  .step-row.done .step-title{text-decoration:line-through}
+  .step-meta{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+  .opt-btn{text-align:left;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:500;padding:11px 12px;border-radius:12px;cursor:pointer;width:100%}
+  .opt-btn.selected{border-color:var(--accent);background:var(--accent-soft);font-weight:800}
+  .opts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+  @media (min-width:560px){.opts.two{grid-template-columns:1fr 1fr}}
+  .result-box{border:2px solid var(--accent);background:var(--accent-soft);border-radius:16px;padding:16px;margin-top:12px}
+  .result-box.warn{border-color:var(--warm);background:var(--warm-soft)}
+  .result-head{font-size:15.5px;font-weight:800;margin-bottom:6px;color:var(--accent)}
+  .result-box.warn .result-head{color:var(--warm)}
+  .result-desc{font-size:13px;margin-bottom:10px}
+  .stat-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--border);font-size:12.5px}
+  .stat-row>span{flex:0 0 auto;color:var(--text-muted)}
+  .stat-row>strong{text-align:right}
+
+  .bar-row{display:grid;grid-template-columns:86px 1fr 34px;align-items:center;gap:8px;margin-bottom:5px;font-size:12.5px;cursor:pointer}
+  .bar{height:10px;border-radius:6px;background:var(--accent);opacity:.75}
+  .bar-wrap{background:var(--surface-soft);border-radius:6px;overflow:hidden;height:10px}
+  .bar-row:hover .bar{opacity:1}
+  .src{font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-top:10px}
+  .src b{color:var(--text)}
+  footer{font-size:11px;color:var(--text-muted);text-align:center;padding:6px 4px 0;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="badge" id="heroBadge">전국 데이터 · 2026-12-14 기준</div>
+    <h1>🏥 재택의료센터 찾기 · 1분 자가진단</h1>
+    <p>장기요양등급 어르신이 집에서 의사·한의사의 방문진료를 받을 수 있는 전국 재택의료센터를 <b>가까운 순</b>으로 찾아 드립니다.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="find">📍 센터 찾기</button>
+    <button class="tab-btn" data-tab="diag">🩺 자가진단</button>
+    <button class="tab-btn" data-tab="stats">📊 전국 현황</button>
+    <button class="tab-btn" data-tab="roadmap">🚀 로드맵</button>
+  </nav>
+
+  <!-- ============ 가까운 센터 ============ -->
+  <section id="tab-find">
+    <div class="card">
+      <h2>내 위치 정하기</h2>
+      <button class="primary-btn" id="gpsBtn">📍 현재 위치로 찾기</button>
+      <div class="row2">
+        <select id="sidoSel" aria-label="시·도 선택"></select>
+        <select id="sggSel" aria-label="시·군·구 선택"></select>
+      </div>
+      <label class="fld" for="query">주소·동이름·기관명으로 찾기</label>
+      <input type="search" id="query" placeholder="예: 당진시, 읍내동, 대추밭한의원" autocomplete="off" />
+      <div class="chips" id="typeChips"></div>
+      <div class="origin-line"><span class="dot"></span><span id="originLabel">위치를 정해 주세요</span></div>
+      <p class="hint" id="locHint">현재 위치를 허용하지 않았거나 앱에서 위치가 막혀 있으면, 시·도와 시·군·구 선택으로도 찾을 수 있습니다.</p>
+      <div class="quick" id="quickBtns"></div>
+    </div>
+
+    <div class="card hidden" id="summaryCard">
+      <div class="summary" id="summaryStats"></div>
+    </div>
+
+    <div id="findIntro" class="card">
+      <h2>이렇게 찾습니다</h2>
+      <p class="hint" style="margin-top:0">① <b>현재 위치</b> 버튼을 누르거나 ② <b>시·도 / 시·군·구</b>를 고르면, 그 지점에서 가장 가까운 센터 5곳을 직선거리(km)와 함께 보여 드립니다. ③ 주소나 기관명 일부(예: <b>대추밭</b>)를 입력해도 그 주변 기준으로 바뀝니다.</p>
+      <p class="hint">거리는 두 지점 사이 <b>직선거리</b>이며, 실제 차량 이동거리·시간은 길찾기 링크에서 확인하세요.</p>
+    </div>
+
+    <div id="resultsHead"></div>
+    <div id="results"></div>
+    <div id="moreWrap" class="hidden" style="margin-bottom:6px">
+      <button class="primary-btn alt" id="moreBtn">10곳 더 보기</button>
+    </div>
+    <p class="hint" id="resultHint"></p>
+  </section>
+
+  <!-- ============ 자가진단 ============ -->
+  <section id="tab-diag" class="hidden">
+    <div class="card">
+      <h2>1. 어르신의 현재 장기요양등급은 어떻게 되나요?</h2>
+      <div class="opts two" id="q1">
+        <button class="opt-btn" data-q="1" data-v="1~2등급">1~2등급 (거동 매우 불편)</button>
+        <button class="opt-btn" data-q="1" data-v="3~5등급·인지">3~5등급 / 인지지원등급</button>
+        <button class="opt-btn" data-q="1" data-v="등급없음">아직 등급이 없어요 (신청 전)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. 현재 어디서 생활하고 계신가요?</h2>
+      <div class="opts two" id="q2">
+        <button class="opt-btn" data-q="2" data-v="재가">집에서 생활 중 (재가급여)</button>
+        <button class="opt-btn" data-q="2" data-v="시설">요양원·노인요양시설 입소 중</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3. 병원 외래 방문이 어려우신가요?</h2>
+      <div class="opts two" id="q3">
+        <button class="opt-btn" data-q="3" data-v="어려움">네, 혼자 통원이 어렵습니다</button>
+        <button class="opt-btn" data-q="3" data-v="가능">아니요, 외출·통원 가능합니다</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>4. 건강보험 본인부담 경감 대상이신가요?</h2>
+      <div class="opts two" id="q4">
+        <button class="opt-btn" data-q="4" data-v="일반">일반 (15~30% 부담)</button>
+        <button class="opt-btn" data-q="4" data-v="경감">차상위/의료급여 (감경 또는 면제)</button>
+      </div>
+    </div>
+    <div id="diag-result" class="result-box hidden"></div>
+  </section>
+
+  <!-- ============ 전국 현황 ============ -->
+  <section id="tab-stats" class="hidden">
+    <div class="card">
+      <h2>전국 참여기관 현황</h2>
+      <div class="summary" id="topStats"></div>
+      <p class="hint" id="statsNote"></p>
+    </div>
+    <div class="card">
+      <h2>시·도별 센터 수 <span class="hint" style="font-weight:600">(누르면 그 지역 기준으로 검색)</span></h2>
+      <div id="sidoBars"></div>
+    </div>
+    <div class="card">
+      <h2>기관 종별</h2>
+      <div id="typeStats"></div>
+    </div>
+    <div class="card">
+      <h2>출처와 기준일</h2>
+      <div class="src" id="srcBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ 로드맵 ============ -->
+  <section id="tab-roadmap" class="hidden">
+    <div class="card">
+      <h2>웹 출시 &amp; 수익화 5단계</h2>
+      <div class="step-row" data-key="hm_step1">
+        <div class="step-box"></div>
+        <div><div class="step-title">1단계 · 웹 코드 완성 (완료)</div>
+        <div class="step-meta">자가진단 + 전국 센터 DB + 거리 계산까지 한 파일로 완성</div></div>
+      </div>
+      <div class="step-row" data-key="hm_step2">
+        <div class="step-box"></div>
+        <div><div class="step-title">2단계 · 서버 올리기 &amp; 도메인 연결 (연 1.5만 원)</div>
+        <div class="step-meta">GitHub + Vercel(무료 호스팅)에 올리고 내 사이트 주소(.kr/.com) 연결</div></div>
+      </div>
+      <div class="step-row" data-key="hm_step3">
+        <div class="step-box"></div>
+        <div><div class="step-title">3단계 · 네이버·구글 검색 등록 (SEO · 0원)</div>
+        <div class="step-meta">서치어드바이저·서치콘솔 등록 + "부모님 방문진료", "재택의료센터" 검색 유입</div></div>
+      </div>
+      <div class="step-row" data-key="hm_step4">
+        <div class="step-box"></div>
+        <div><div class="step-title">4단계 · 구글 애드센스 심사 &amp; 광고 수익</div>
+        <div class="step-meta">정보 글 10~15개 보강 후 애드센스 승인 → 방문자 클릭/노출 광고 수익</div></div>
+      </div>
+      <div class="step-row" data-key="hm_step5">
+        <div class="step-box"></div>
+        <div><div class="step-title">5단계 · 전국 재택의료센터 매칭 &amp; 거리 안내 (완료)</div>
+        <div class="step-meta">전국 504개소 DB 내장 → 내 위치·지역 선택 기준 가장 가까운 센터 TOP 5, 전화·길찾기 연결</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>데이터 갱신</h2>
+      <p class="hint" style="margin-top:0">복지부·공단이 참여기관을 추가 지정하면 <code>fetch_nhis.py</code> → <code>build_centers.py</code> 순서로 다시 돌리면 이 페이지 데이터가 갱신됩니다. 지금 내장된 데이터는 <b id="roadmapDate">2026-12-14</b> 조회분입니다.</p>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+/* ===== 데이터 (오프라인·미니앱 동작을 위해 HTML 안에 내장) ===== */
+var RAW = __CENTERS_JSON__;
+var META = __META_JSON__;
+var C = RAW.map(function(r, i){
+  return {id:i+1, name:r[0], type:r[1], sido:r[2], sgg:r[3], addr:r[4],
+          tel:r[5], lat:r[6], lng:r[7], days:r[8], ykiho:r[9], approx:!!r[10]};
+});
+
+/* ===== 유틸 ===== */
+function norm(s){ return (s||'').replace(/\s+/g,'').toLowerCase(); }
+function hav(lat1,lng1,lat2,lng2){
+  var R=6371, rad=Math.PI/180;
+  var dLat=(lat2-lat1)*rad, dLng=(lng2-lng1)*rad;
+  var a=Math.sin(dLat/2)*Math.sin(dLat/2)+
+        Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function fmtDist(km){
+  if(km==null) return '';
+  if(km<1) return Math.round(km*1000)+'m';
+  return (km<100? km.toFixed(1): Math.round(km))+'km';
+}
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+
+/* ===== 상태 ===== */
+var origin = null;           // {lat,lng,label,kind}
+var filterType = '전체';
+var limit = 5;
+var query = '';
+var hitName = '';            // 정확히 일치하는 기관명(강조용)
+var mode = 'near';           // 'near' = 가까운 순, 'search' = 검색 결과 목록
+var searchHits = [];         // 검색 결과 기관 배열
+var TYPE_ORDER = ['전체','의원','한의원','병원','보건소'];
+var SIDO_ORDER = ['서울특별시','부산광역시','대구광역시','인천광역시','광주광역시','대전광역시','울산광역시','세종특별자치시',
+                  '경기도','강원특별자치도','충청북도','충청남도','전북특별자치도','전남광주통합특별시','경상북도','경상남도','제주특별자치도'];
+
+function sidos(){
+  var seen={}, out=[];
+  C.forEach(function(c){ if(!seen[c.sido]){ seen[c.sido]=1; out.push(c.sido);} });
+  out.sort(function(a,b){
+    var ia=SIDO_ORDER.indexOf(a), ib=SIDO_ORDER.indexOf(b);
+    if(ia<0) ia=99; if(ib<0) ib=99;
+    return ia-ib || a.localeCompare(b);
+  });
+  return out;
+}
+function sggsOf(sido){
+  var seen={}, out=[];
+  C.forEach(function(c){ if(c.sido===sido && !seen[c.sgg]){ seen[c.sgg]=1; out.push(c.sgg);} });
+  return out.sort(function(a,b){ return a.localeCompare(b,'ko'); });
+}
+function centroid(list){
+  if(!list.length) return null;
+  var la=0, ln=0;
+  list.forEach(function(c){ la+=c.lat; ln+=c.lng; });
+  return {lat:la/list.length, lng:ln/list.length};
+}
+
+/* ===== 탭 ===== */
+function showTab(name){
+  ['find','diag','stats','roadmap'].forEach(function(t){
+    el('tab-'+t).classList.toggle('hidden', t!==name);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab')===name);
+  });
+  try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+}
+Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function(b){
+  b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+});
+
+/* ===== 위치 선택 UI ===== */
+function fillSido(){
+  var s=el('sidoSel');
+  s.innerHTML = '<option value="">시·도 선택</option>' + sidos().map(function(x){
+    return '<option value="'+esc(x)+'">'+esc(x)+'</option>';
+  }).join('');
+}
+function fillSgg(sido, keep){
+  var s=el('sggSel');
+  if(!sido){ s.innerHTML='<option value="">시·군·구 선택</option>'; return; }
+  s.innerHTML = '<option value="">시·군·구 선택</option>' + sggsOf(sido).map(function(x){
+    return '<option value="'+esc(x)+'"'+(keep===x?' selected':'')+'>'+esc(x)+'</option>';
+  }).join('');
+}
+function setOriginFromDistrict(sido, sgg){
+  var list = C.filter(function(c){ return c.sido===sido && c.sgg===sgg; });
+  var cen = centroid(list);
+  if(!cen){ setHint('그 지역에는 등록된 센터가 없습니다. 다른 지역을 선택해 주세요.', true); return; }
+  origin = {lat:cen.lat, lng:cen.lng, label:sido+' '+sgg+' 일대 (센터 '+list.length+'곳)', kind:'district'};
+  hitName=''; query=''; el('query').value=''; mode='near'; searchHits=[];
+  setHint(sido+' '+sgg+' 참여기관 '+list.length+'곳의 중심점을 기준으로 계산했습니다. 거리순 상위 5곳을 보여 드립니다.');
+  render();
+}
+function setHint(msg, warn){
+  var h=el('locHint');
+  h.textContent=msg;
+  h.classList.toggle('warn', !!warn);
+}
+function useGPS(){
+  if(!navigator.geolocation){ setHint('이 환경에서는 위치 기능을 쓸 수 없습니다. 시·도/시·군·구를 선택해 주세요.', true); return; }
+  setHint('현재 위치를 확인하는 중…');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    origin={lat:pos.coords.latitude, lng:pos.coords.longitude, label:'현재 위치 (GPS)', kind:'gps'};
+    hitName=''; query=''; el('query').value=''; mode='near'; searchHits=[];
+    setHint('현재 위치를 기준으로 가까운 순으로 정렬했습니다.');
+    render();
+  }, function(err){
+    setHint('위치를 가져오지 못했습니다 ('+(err && err.message ? err.message : '권한 거부')+'). 시·도/시·군·구를 선택하면 같은 방식으로 찾을 수 있습니다.', true);
+  }, {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+}
+el('gpsBtn').addEventListener('click', useGPS);
+el('sidoSel').addEventListener('change', function(){
+  var v=el('sidoSel').value; fillSgg(v);
+  el('sggSel').value='';
+  if(v){ var list=C.filter(function(c){return c.sido===v;});
+    origin={lat:centroid(list).lat, lng:centroid(list).lng, label:v+' 일대 (센터 '+list.length+'곳)', kind:'district'};
+    hitName=''; query=''; el('query').value=''; mode='near'; searchHits=[]; setHint('시·군·구를 고르면 더 좁은 지역 기준으로 다시 계산합니다.'); render();
+  }
+});
+el('sggSel').addEventListener('change', function(){
+  var sido=el('sidoSel').value, sgg=el('sggSel').value;
+  if(sido && sgg) setOriginFromDistrict(sido, sgg);
+});
+
+/* ===== 검색 ===== */
+var debounce;
+el('query').addEventListener('input', function(){
+  clearTimeout(debounce);
+  debounce=setTimeout(function(){ doSearch(el('query').value); }, 180);
+});
+function matchesQuery(c, nq){
+  return norm(c.name).indexOf(nq)>=0 || norm(c.addr).indexOf(nq)>=0 ||
+         norm(c.sgg).indexOf(nq)>=0 || norm(c.emd).indexOf(nq)>=0;
+}
+function spreadKm(list){
+  var m=0, n=Math.min(list.length,30);
+  for(var i=0;i<n;i++){ for(var j=i+1;j<n;j++){
+    var d=hav(list[i].lat,list[i].lng,list[j].lat,list[j].lng);
+    if(d>m) m=d;
+  }}
+  return m;
+}
+function doSearch(q){
+  query=(q||'').trim();
+  if(!query){ mode='near'; searchHits=[]; render(); return; }
+  var nq=norm(query);
+  var sido=el('sidoSel').value, sgg=el('sggSel').value;
+  var scoped=C.filter(function(c){
+    return (!sido || c.sido===sido) && (!sgg || c.sgg===sgg) && matchesQuery(c,nq);
+  });
+  var hits = scoped.length ? scoped : C.filter(function(c){ return matchesQuery(c,nq); });
+  if(!hits.length){
+    mode='near'; searchHits=[];
+    setHint('"'+query+'"와 일치하는 기관·지역이 없습니다. 시·도/시·군·구로 찾아 주세요.', true);
+    render(); return;
+  }
+  var exact=hits.filter(function(c){ return norm(c.name)===nq; })[0];
+  hitName = exact ? exact.name : '';
+  if(hits.length>1 && spreadKm(hits)>40){
+    mode='search'; searchHits=hits;
+    setHint('"'+query+'"가 여러 지역에 걸쳐 '+hits.length+'곳 검색되었습니다. 아래 목록에서 고르거나, 시·도/시·군·구를 먼저 선택하면 그 주변 기준으로 정렬합니다.', true);
+    render(); return;
+  }
+  mode='near'; searchHits=[];
+  var cen=centroid(hits.slice(0,5));
+  origin={lat:cen.lat, lng:cen.lng, label:'"'+query+'" 주변 (검색 '+hits.length+'곳)', kind:'search'};
+  setHint('입력한 "'+query+'" 주변을 기준으로 계산했습니다.');
+  render();
+}
+
+/* ===== 종별 필터 ===== */
+function fillTypeChips(){
+  el('typeChips').innerHTML = TYPE_ORDER.map(function(t){
+    return '<button class="chipbtn'+(t===filterType?' on':'')+'" data-type="'+esc(t)+'">'+
+      (t==='전체'?'전체 종별':esc(t)) + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(el('typeChips').querySelectorAll('.chipbtn'), function(b){
+    b.addEventListener('click', function(){ filterType=b.getAttribute('data-type'); fillTypeChips(); render(); });
+  });
+}
+
+/* ===== 빠른 시작 ===== */
+function fillQuick(){
+  var items=[{t:'📍 현재 위치',fn:useGPS}];
+  var dangjin=C.filter(function(c){return c.sgg==='당진시';})[0];
+  if(dangjin) items.push({t:'🌾 당진시',fn:function(){ el('sidoSel').value='충청남도'; fillSgg('충청남도','당진시'); el('sggSel').value='당진시'; setOriginFromDistrict('충청남도','당진시'); }});
+  items.push({t:'🏙 서울',fn:function(){ el('sidoSel').value='서울특별시'; fillSgg('서울특별시'); el('sidoSel').dispatchEvent(new Event('change')); }});
+  el('quickBtns').innerHTML=items.map(function(x,i){return '<button class="chipbtn" data-i="'+i+'">'+x.t+'</button>';}).join('');
+  Array.prototype.forEach.call(el('quickBtns').querySelectorAll('.chipbtn'), function(b){
+    b.addEventListener('click', function(){ items[+b.getAttribute('data-i')].fn(); });
+  });
+}
+
+/* ===== 결과 렌더 ===== */
+function linkKakao(c){
+  var dest=encodeURIComponent(c.name)+','+c.lat+','+c.lng;
+  if(origin && origin.kind!=='none'){
+    return 'https://map.kakao.com/link/from/'+encodeURIComponent('출발')+','+origin.lat+','+origin.lng+'/to/'+dest;
+  }
+  return 'https://map.kakao.com/link/to/'+dest;
+}
+function linkNaver(c){
+  return 'https://map.naver.com/p/search/'+encodeURIComponent(c.name+' '+(c.addr||''));
+}
+function cardHTML(c, rank, isHit){
+  var tels = (c.tel || '').split(/\s*\/\s*/).filter(Boolean);
+  var callBtns = tels.length ? '<a class="act call" href="tel:'+esc(tels[0].replace(/[^0-9+]/g,''))+'" title="'+esc(tels[0])+' 전화 걸기">📞 전화</a>' : '';
+  if(tels[1]){
+    callBtns += '<a class="act call" href="tel:'+esc(tels[1].replace(/[^0-9+]/g,''))+'" title="'+esc(tels[1])+' 전화 걸기">📱 '+esc(tels[1])+'</a>';
+  }
+  var sub = '<div class="c-days">☎ '+esc(c.tel)+(c.days?' · 공단 등록 진료일: '+esc(c.days):'')+'</div>';
+  return '<article class="center'+(isHit?' hit':'')+'">'+
+    '<div class="rank">'+(rank? rank : '★')+'</div>'+
+    '<div class="c-body">'+
+      '<div class="c-top"><h3>'+esc(c.name)+'</h3><span class="tag t'+esc(c.type)+'">'+esc(c.type)+'</span></div>'+
+      '<div class="c-meta">'+esc(c.addr)+'</div>'+
+      '<div class="c-dist">'+(c.d!=null? fmtDist(c.d)+' <small>직선거리</small>' : '<small>거리 계산 전</small>')+'</div>'+
+      sub+
+      (c.approx? '<div class="approx">※ 좌표는 인근 지점 기준(주소 좌표 없음)</div>' : '')+
+      '<div class="c-actions">'+
+        callBtns+
+        '<a class="act" href="'+linkKakao(c)+'" target="_blank" rel="noopener">🧭 길찾기</a>'+
+        '<a class="act" href="'+linkNaver(c)+'" target="_blank" rel="noopener" title="네이버 지도에서 검색">네이버</a>'+
+        '<button class="act" data-origin="'+c.id+'" title="이 센터를 기준점으로 다시 찾기">기준점</button>'+
+      '</div>'+
+    '</div></article>';
+}
+function bindOriginButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-origin]'), function(b){
+    b.addEventListener('click', function(){
+      var c=C.filter(function(x){return x.id==b.getAttribute('data-origin');})[0];
+      if(!c) return;
+      origin={lat:c.lat,lng:c.lng,label:c.name+' 기준',kind:'center'};
+      mode='near'; searchHits=[]; hitName=''; el('query').value=''; query='';
+      setHint(c.name+' 위치를 기준으로 다시 계산했습니다.');
+      render();
+    });
+  });
+}
+function renderSearchResults(){
+  var list=searchHits.map(function(c){
+    var o={}; for(var k in c) o[k]=c[k];
+    o.d = origin ? hav(origin.lat,origin.lng,c.lat,c.lng) : null;
+    return o;
+  }).sort(function(a,b){ return (a.d==null?1e9:a.d)-(b.d==null?1e9:b.d); });
+  el('summaryCard').classList.add('hidden');
+  el('moreWrap').classList.add('hidden');
+  var shown=list.slice(0,12);
+  el('resultsHead').innerHTML='<div class="card" style="padding:12px 14px"><h2 style="margin:0">검색 결과 '+list.length+'곳</h2>'+
+    '<p class="hint" style="margin-top:4px">'+esc(query)+' · 카드의 “여기 기준”을 누르면 그 센터 주변 기준으로 다시 찾습니다</p></div>';
+  el('results').innerHTML = shown.map(function(c,i){ return cardHTML(c, i+1, c.name===hitName); }).join('') +
+    (list.length>shown.length ? '<p class="hint">…외 '+(list.length-shown.length)+'곳. 검색어를 더 좁히거나 시·도/시·군·구를 선택하세요.</p>' : '');
+  bindOriginButtons();
+  el('resultHint').textContent='';
+}
+function render(){
+  el('originLabel').textContent = origin ? origin.label : '위치를 정해 주세요';
+  if(mode==='search'){ el('findIntro').classList.add('hidden'); renderSearchResults(); return; }
+  el('findIntro').classList.toggle('hidden', !!origin);
+  if(!origin){ el('results').innerHTML=''; el('resultsHead').innerHTML=''; el('summaryCard').classList.add('hidden'); el('moreWrap').classList.add('hidden'); return; }
+
+  var list = C.filter(function(c){ return filterType==='전체' || c.type===filterType; })
+              .map(function(c){ var o={}; for(var k in c) o[k]=c[k]; o.d=hav(origin.lat,origin.lng,c.lat,c.lng); return o; })
+              .sort(function(a,b){ return a.d-b.d; });
+  if(!list.length){ el('results').innerHTML=''; el('resultsHead').innerHTML=''; el('summaryCard').classList.add('hidden'); el('moreWrap').classList.add('hidden'); return; }
+
+  // 요약
+  var within10=list.filter(function(c){return c.d<=10;}).length;
+  var within20=list.filter(function(c){return c.d<=20;}).length;
+  el('summaryStats').innerHTML =
+    '<div class="stat"><b>'+fmtDist(list[0].d)+'</b><span>가장 가까운 곳</span></div>'+
+    '<div class="stat"><b>'+within10+'곳</b><span>반경 10km</span></div>'+
+    '<div class="stat"><b>'+within20+'곳</b><span>반경 20km</span></div>';
+  el('summaryCard').classList.remove('hidden');
+
+  var shown=list.slice(0,limit);
+  el('resultsHead').innerHTML = '<div class="card" style="padding:12px 14px"><h2 style="margin:0">'+
+    (filterType==='전체'?'가까운 재택의료센터':'가까운 '+esc(filterType))+' TOP '+shown.length+
+    '</h2><p class="hint" style="margin-top:4px">'+esc(origin.label)+' 기준 · 직선거리 순</p></div>';
+
+  var html='';
+  if(hitName){
+    var inShown=shown.some(function(c){return c.name===hitName;});
+    if(!inShown){
+      var hit=list.filter(function(c){return c.name===hitName;})[0];
+      if(hit) html += '<p class="hint" style="margin:0 0 6px">검색한 기관</p>'+cardHTML(hit, 0, true);
+    }
+  }
+  html += shown.map(function(c,i){ return cardHTML(c, i+1, c.name===hitName); }).join('');
+  el('results').innerHTML=html;
+  bindOriginButtons();
+
+  var more=el('moreWrap');
+  if(list.length>limit){ more.classList.remove('hidden'); el('moreBtn').textContent=(limit===5?'10곳 더 보기':'5곳만 보기'); }
+  else more.classList.add('hidden');
+
+  el('resultHint').textContent = '※ 거리는 두 지점 사이 직선거리(Haversine)이고, 실제 도로 이동거리와 다를 수 있습니다. 방문 전 기관에 전화로 확인하세요.';
+}
+el('moreBtn').addEventListener('click', function(){ limit = (limit===5?10:5); render(); });
+
+/* ===== 자가진단 ===== */
+var ans={};
+Array.prototype.forEach.call(document.querySelectorAll('.opt-btn'), function(b){
+  b.addEventListener('click', function(){
+    var q=b.getAttribute('data-q');
+    ans[q]=b.getAttribute('data-v');
+    Array.prototype.forEach.call(document.querySelectorAll('#q'+q+' .opt-btn'), function(x){ x.classList.remove('selected'); });
+    b.classList.add('selected');
+    evalDiag();
+  });
+});
+function evalDiag(){
+  if(!ans[1]||!ans[2]||!ans[3]||!ans[4]) return;
+  var box=el('diag-result');
+  box.classList.remove('hidden','warn');
+  if(ans[2]==='시설'){
+    box.classList.add('warn');
+    box.innerHTML='<div class="result-head">⚠️ 요양원 등 시설 입소 중엔 대상이 아닙니다</div>'+
+      '<div class="result-desc">재택의료센터는 <b>집에 거주하는 재가 수급자</b>를 위한 제도입니다. 시설에서는 계약의사 진료를 받게 됩니다.</div>';
+    return;
+  }
+  if(ans[1]==='등급없음'){
+    box.classList.add('warn');
+    box.innerHTML='<div class="result-head">📋 먼저 장기요양등급 신청이 필요해요</div>'+
+      '<div class="result-desc">거동이 불편하시면 국민건강보험공단(☎1577-1000)에 등급 신청을 먼저 하세요. 등급 판정 후 재택의료센터 방문진료를 이용할 수 있습니다.</div>';
+    return;
+  }
+  var eligible = ans[3]==='어려움';
+  var cost = ans[4]==='경감' ? '월 0원 ~ 소액 (경감·면제 대상)' : '방문진료 1회 3~4만 원대 (본인부담 15~30%)';
+  box.innerHTML='<div class="result-head">'+(eligible?'✅ 재택의료센터 방문진료 가능 대상이에요!':'ℹ️ 통원 가능 시 일반 외래 진료를 먼저 권장해요')+'</div>'+
+    '<div class="result-desc">'+(eligible
+      ? '집에서 <b>의사/한의사 월 1회 · 간호사 월 2회 · 사회복지사 연계</b>의 방문진료와 돌봄 연계를 받으실 수 있는 조건입니다.'
+      : '거동이 가능하시면 병원 내원 진료가 원칙이지만, 일시적 악화나 통원 곤란 사유가 생기면 방문진료를 신청할 수 있습니다.')+'</div>'+
+    '<div class="stat-row"><span>선택 등급</span><strong>'+esc(ans[1])+' · 재가</strong></div>'+
+    '<div class="stat-row"><span>예상 본인부담</span><strong>'+cost+'</strong></div>'+
+    '<div class="stat-row"><span>이용 방법</span><strong>가까운 재택의료센터에 전화 → 등급·주소 확인 후 방문 일정</strong></div>'+
+    '<button class="primary-btn" id="goFind" style="margin-top:12px">📍 내 주변 재택의료센터 보기</button>';
+  el('goFind').addEventListener('click', function(){ showTab('find'); });
+}
+
+/* ===== 전국 현황 ===== */
+function renderStats(){
+  var byType={}, bySido={}, districts={};
+  C.forEach(function(c){
+    byType[c.type]=(byType[c.type]||0)+1;
+    bySido[c.sido]=(bySido[c.sido]||0)+1;
+    var base=c.sgg.split(' ')[0].indexOf('시')>0 && c.sgg.split(' ').length>1 ? c.sgg.split(' ')[0] : c.sgg;
+    districts[c.sido+'|'+base]=1;
+  });
+  var nd=Object.keys(districts).length;
+  el('topStats').innerHTML =
+    '<div class="stat"><b>'+C.length+'</b><span>참여기관(개소)</span></div>'+
+    '<div class="stat"><b>'+nd+'</b><span>시·군·구</span></div>'+
+    '<div class="stat"><b>'+(byType['한의원']||0)+'</b><span>한의원</span></div>';
+  el('statsNote').textContent='2026-12-14 공단 지정기관 조회 기준입니다. 복지부 보도자료 발표 수치(2026.8 기준 463개소)보다 많으며, 2026.4.20부터 상시모집으로 바뀌어 매달 추가 지정되고 있습니다.';
+
+  var max=0; Object.keys(bySido).forEach(function(k){ if(bySido[k]>max) max=bySido[k]; });
+  var sidosArr=Object.keys(bySido).sort(function(a,b){ return bySido[b]-bySido[a]; });
+  el('sidoBars').innerHTML = sidosArr.map(function(s){
+    return '<div class="bar-row" data-sido="'+esc(s)+'">'+
+      '<span>'+esc(s.replace('전남광주통합특별시','전남·광주').replace('특별자치도','').replace('특별시','').replace('광역시',''))+'</span>'+
+      '<span class="bar-wrap"><span class="bar" style="display:block;width:'+Math.round(bySido[s]/max*100)+'%"></span></span>'+
+      '<span style="text-align:right;font-weight:800">'+bySido[s]+'</span></div>';
+  }).join('');
+  Array.prototype.forEach.call(el('sidoBars').querySelectorAll('.bar-row'), function(r){
+    r.addEventListener('click', function(){
+      var s=r.getAttribute('data-sido');
+      el('sidoSel').value=s; fillSgg(s); el('sggSel').value='';
+      var list=C.filter(function(c){return c.sido===s;});
+      origin={lat:centroid(list).lat,lng:centroid(list).lng,label:s+' 일대 (센터 '+list.length+'곳)',kind:'district'};
+      hitName=''; el('query').value=''; query='';
+      showTab('find'); render();
+    });
+  });
+
+  el('typeStats').innerHTML = TYPE_ORDER.slice(1).map(function(t){
+    return '<div class="stat-row"><span>'+esc(t)+'</span><strong>'+(byType[t]||0)+'곳</strong></div>';
+  }).join('');
+}
+
+/* ===== 출처/푸터 ===== */
+function renderSource(){
+  var m=META;
+  el('heroBadge').textContent='전국 '+m.count+'개소 · '+m.collected_at+' 기준';
+  el('roadmapDate').textContent=m.collected_at;
+  el('srcBox').innerHTML =
+    '<b>수집 기준일</b> · '+esc(m.collected_at)+'<br>'+
+    '<b>출처</b> · '+esc(m.source)+'<br>'+
+    '<b>조회 주소</b> <a href="'+esc(m.source_url)+'" target="_blank" rel="noopener">'+esc(m.source_url)+'</a><br>'+
+    '<b>정제</b> · 조회 '+m.raw_count+'건 → 동일 기관 중복 '+m.duplicates_removed.length+'건 제거 → <b>'+m.count+'개소</b> (시·군·구 '+m.district_count+'곳)<br>'+
+    '<b>참고</b> ·<br>'+(m.policy_refs||[]).map(function(r){return '· '+esc(r)+'<br>';}).join('')+
+    '<b>주의</b> · '+esc(m.note)+'<br>'+
+    '<b>갱신</b> · fetch_nhis.py → build_centers.py 실행';
+  el('footer').innerHTML = '출처: 국민건강보험공단 장기요양 재택의료센터 지정기관('+esc(m.collected_at)+' 조회), 보건복지부 보도자료<br>'+
+    '정보 제공용 페이지입니다. 방문 전 기관·지자체에 확인하세요.';
+}
+
+/* ===== 로드맵 체크 ===== */
+Array.prototype.forEach.call(document.querySelectorAll('.step-row'), function(r){
+  var k=r.getAttribute('data-key');
+  if(store(k)==='1' || (store(k)===null && (k==='hm_step1'||k==='hm_step5'))) r.classList.add('done');
+  r.addEventListener('click', function(){
+    var done=r.classList.toggle('done');
+    store(k, done?'1':'0');
+  });
+});
+
+/* ===== 시작 ===== */
+fillSido(); fillSgg(''); fillTypeChips(); fillQuick(); renderStats(); renderSource(); render();
+</script>
+</body>
+</html>
